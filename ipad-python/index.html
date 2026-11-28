@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>IPL Player Auction 3D — Live Broadcast Arena</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Persistent Full-Viewport 3D WebGL Broadcast Hall (Never Destroyed on UI Updates) -->
+  <div id="stage3dWrap" class="stage3d-wrap" aria-hidden="true">
+    <canvas id="arenaCanvas" class="arena-canvas"></canvas>
+    <div class="stage3d-vignette"></div>
+    <div id="stage3dTooltip" class="stage3d-tooltip hidden"></div>
+  </div>
+
+  <div id="app" class="app-layer">
+    <!-- Minimal Material 3 Floating Edge Toolbar (Left Corner — keeps top & center 3D view 100% open) -->
+    <div class="m3-edge-cluster-left" id="edgeClusterLeft">
+      <div class="m3-edge-buttons">
+        <button class="m3-fab-tonal" id="btnAppMenu" type="button" aria-expanded="false" aria-controls="appMenuSheet" title="Menu, Theme &amp; Settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h12"/>
+          </svg>
+          <span class="m3-fab-label" id="brandMenuLabel">Menu</span>
+        </button>
+
+        <button class="m3-fab-tonal" id="btnCamMenu" type="button" aria-expanded="false" aria-controls="cameraBar" title="3D Camera Views">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 10l4.5-2.7A1 1 0 0 1 21 8.15v7.7a1 1 0 0 1-1.5.85L15 14"/>
+            <rect x="3" y="6" width="12" height="12" rx="3"/>
+          </svg>
+          <span class="m3-fab-label" id="camMenuLabel">Stage</span>
+        </button>
+
+        <button class="m3-fab-icon" id="toggleHudBtn" type="button" title="Toggle Full 3D View (H)" aria-label="Toggle Full 3D View">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Hidden-by-default Material 3 Menu Sheet (Navigation, Theme, Sound, Leave) -->
+      <div id="appMenuSheet" class="m3-popover-sheet hidden" role="dialog" aria-label="App Menu and Settings">
+        <div class="m3-popover-header">
+          <div class="brand-group" id="brandHomeBtn" role="button" tabindex="0">
+            <svg class="brand-trophy" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <path d="M10 6h16v8a8 8 0 0 1-16 0V6Z" stroke="currentColor" stroke-width="2.2" fill="currentColor" fill-opacity="0.16"/>
+              <path d="M10 9H6a3 3 0 0 0 3 5h1M26 9h4a3 3 0 0 1-3 5h-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M18 22v6M12 28h12M10 31h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            <span class="brand-title">IPL Auction 3D</span>
+          </div>
+          <button class="m3-close-icon" id="closeAppMenuBtn" type="button" aria-label="Close menu">&times;</button>
+        </div>
+
+        <nav class="m3-sheet-nav hidden" id="topbarNav" aria-label="Room Views">
+          <div class="m3-sheet-section-label">Room Views</div>
+          <div class="m3-sheet-nav-row">
+            <button class="nav-link" data-nav="LIVE" id="navLiveBtn" type="button">Auction</button>
+            <button class="nav-link" data-nav="QUEUE" id="navQueueBtn" type="button">Pool</button>
+            <button class="nav-link" data-nav="LISTS" id="navListsBtn" type="button">Lists</button>
+          </div>
+        </nav>
+
+        <div class="m3-sheet-section">
+          <div class="m3-sheet-section-label">Material Theme</div>
+          <div class="theme-switcher" id="themeSwitcher" role="group" aria-label="Material Theme">
+            <button class="theme-chip" data-theme-pick="light" type="button" title="Android 16 Light Theme">Light</button>
+            <button class="theme-chip active" data-theme-pick="dark" type="button" title="Android 16 Dark Theme">Dark</button>
+            <button class="theme-chip" data-theme-pick="amoled" type="button" title="Android 16 AMOLED Pitch Black Theme">AMOLED</button>
+          </div>
+        </div>
+
+        <div class="m3-sheet-actions">
+          <button class="btn-ghost" id="soundToggleBtn" type="button">Sound: On</button>
+          <button class="btn-ghost hidden" id="openListsDrawerBtn" type="button">All Rosters</button>
+          <button class="btn-danger hidden" id="leaveRoomBtn" type="button" style="min-height:38px;padding:6px 14px;font-size:0.82rem;">Leave Room</button>
+        </div>
+      </div>
+
+      <!-- Hidden-by-default Material 3 Camera Popover -->
+      <div id="cameraBar" class="m3-popover-sheet m3-cam-popover hidden" role="toolbar" aria-label="3D Arena Camera Views">
+        <div class="m3-sheet-section-label">3D Camera Angle</div>
+        <div class="m3-cam-grid">
+          <button class="cam-btn active" data-cam="WIDE" type="button">Stage</button>
+          <button class="cam-btn" data-cam="LEADER" type="button">Highest Bidder</button>
+          <button class="cam-btn" data-cam="PODIUM" type="button">Podium</button>
+          <button class="cam-btn active" id="btnAutoDirector" type="button" title="Auto-track highest bidder">Auto</button>
+        </div>
+      </div>
+    </div>
+
+    <main id="mainContent" class="main-container"></main>
+
+    <!-- All Bidders & Bought Player Lists Slide-Over Drawer -->
+    <div id="listsDrawerBackdrop" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-label="All Bidders and Player Lists">
+      <div class="drawer-panel">
+        <div class="drawer-header">
+          <div>
+            <h2 class="modal-title">All Bidders &amp; Player Lists</h2>
+            <p class="muted-text" id="listsDrawerSub">Live remaining purses and bought players.</p>
+          </div>
+          <button class="btn-ghost" id="closeListsDrawerBtn" type="button">Close</button>
+        </div>
+        <div class="drawer-search-wrap">
+          <input id="drawerSearchInput" class="text-input" type="search" placeholder="Search any bidder or bought player..." autocomplete="off" />
+        </div>
+        <div id="listsDrawerBody" class="drawer-body"></div>
+      </div>
+    </div>
+
+    <!-- Simple Join Room Modal (Just Room Code + Your Name) -->
+    <div id="joinModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Join Auction Room">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title">Join Room</h2>
+            <p class="muted-text">Type the 4-letter Room Code and your name.</p>
+          </div>
+          <button class="btn-ghost" id="closeJoinModalBtn" type="button">Close</button>
+        </div>
+
+        <div id="joinErrorBox" class="error-box hidden"></div>
+
+        <div class="field-label">Room Code</div>
+        <input id="joinCodeInput" class="text-input code-input" type="text" maxlength="4" placeholder="ABCD" autocomplete="off" />
+
+        <div class="field-label">Your Name</div>
+        <input id="joinNameInput" class="text-input" type="text" maxlength="32" placeholder="Enter your name" autocomplete="off" />
+
+        <button class="btn-primary full-width" id="confirmJoinBtn" type="button" style="margin-top:16px;">Join Auction</button>
+      </div>
+    </div>
+
+    <!-- SOLD / UNSOLD Overlay (Manual Advance by Auctioneer) -->
+    <div id="showcaseOverlay" class="showcase-overlay hidden" role="dialog" aria-modal="true">
+      <div id="confettiLayer" class="confetti-layer"></div>
+      <div class="showcase-card" id="showcaseCard"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

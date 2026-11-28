@@ -1,0 +1,6 @@
+{
+  "name": "IPL Mega Auction Live",
+  "description": "Live multiplayer and single-player IPL Mega Auction simulator with smart AI bidders, 7-second countdown timer, auctioneer queue control, synchronized SOLD showcase, and standalone 4-file iPad Python CodePad kit.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
